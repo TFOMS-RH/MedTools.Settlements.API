@@ -1,5 +1,5 @@
-﻿using MedTools.Settlements.Application.Models.Filters.MedicalRegister.Groups;
-using MedTools.Settlements.Infrastructure.Common.Models;
+﻿using MedTools.Settlements.Infrastructure.Common.Models;
+using MedTools.Settlements.Application.Models.Filters.MedicalRegister.Groups;
 using MedTools.Settlements.Infrastructure.Database.Common.MedicalRegister.Models.Proxy;
 
 namespace MedTools.Settlements.Infrastructure.Common.Extensions;
@@ -703,33 +703,33 @@ public static class QueryBuilderExtensions
         this IQueryable<CompletedCasePersonJoin> query,
         InternalServiceFilters filters)
     {
-        if (!string.IsNullOrWhiteSpace(filters.PatientUid) &&
-            Int32.TryParse(filters.PatientUid, out int patientUid))
+        if (filters.PatientUids.Count > 0)
         {
             query = query.Where(
-                x => x.CompletedCase.MedicalRecord.Patient.Uid == patientUid);
+                x => filters.PatientUids.Contains(
+                    x.CompletedCase.MedicalRecord.Patient.Uid));
         }
 
-        if (!string.IsNullOrWhiteSpace(filters.MedicalCaseUid) &&
-            Int32.TryParse(filters.MedicalCaseUid, out int medicalCaseUid))
+        if (filters.MedicalCaseUids.Count > 0)
         {
             query = query.Where(
                 x => x.CompletedCase.MedicalCases.Any(
-                    medicalCase => medicalCase.Uid == medicalCaseUid));
+                    medicalCase => filters.MedicalCaseUids.Contains(
+                        medicalCase.Uid)));
         }
 
-        if (!string.IsNullOrWhiteSpace(filters.CompletedCaseUid) &&
-            Int32.TryParse(filters.CompletedCaseUid, out int completedCaseUid))
+        if (filters.CompletedCaseUids.Count > 0)
         {
             query = query.Where(
-                x => x.CompletedCase.Uid == completedCaseUid);
+                x => filters.CompletedCaseUids.Contains(
+                    x.CompletedCase.Uid));
         }
 
-        if (!string.IsNullOrWhiteSpace(filters.InvoiceUid) &&
-            Int32.TryParse(filters.InvoiceUid, out int invoiceUid))
+        if (filters.InvoiceUids.Count > 0)
         {
             query = query.Where(
-                x => x.CompletedCase.MedicalRecord.MedicalRegistry.Invoice.Uid == invoiceUid);
+                x => filters.InvoiceUids.Contains(
+                    x.CompletedCase.MedicalRecord.MedicalRegistry.Invoice.Uid));
         }
 
         if (!string.IsNullOrEmpty(filters.InvoiceNumber))
