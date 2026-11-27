@@ -1,25 +1,24 @@
-﻿using Microsoft.Extensions.Options;
+﻿using MedTools.Settlements.Application.Models.XML.ReconciliationAct;
+using MedTools.Settlements.Application.Services;
+using MedTools.Settlements.Application.Services.Export;
+using MedTools.Settlements.Application.Services.Extractors;
+using MedTools.Settlements.Application.Services.Readers.MedicalRegister;
+using MedTools.Settlements.Infrastructure.Common.Options;
+using MedTools.Settlements.Infrastructure.Database.InternalSettlements.Contexts;
+using MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Contexts;
+using MedTools.Settlements.Infrastructure.Database.References;
+using MedTools.Settlements.Infrastructure.Services;
+using MedTools.Settlements.Infrastructure.Services.Export;
+using MedTools.Settlements.Infrastructure.Services.Extractors;
+using MedTools.Settlements.Infrastructure.Services.Helpers;
+using MedTools.Settlements.Infrastructure.Services.Readers.MedicalRegister;
+using MedTools.Settlements.Infrastructure.Services.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
-using MedTools.Settlements.Application.Services;
-using MedTools.Settlements.Application.Services.Extractors;
-using MedTools.Settlements.Application.Models.XML.ReconciliationAct;
-using MedTools.Settlements.Application.Services.Readers.MedicalRegister;
-
-using MedTools.Settlements.Infrastructure.Services;
-using MedTools.Settlements.Infrastructure.Common.Options;
-using MedTools.Settlements.Infrastructure.Services.Extractors;
-using MedTools.Settlements.Infrastructure.Services.Repositories;
-using MedTools.Settlements.Infrastructure.Services.Readers.MedicalRegister;
-using MedTools.Settlements.Infrastructure.Database.InternalSettlements.Contexts;
-using MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Contexts;
-
+using Microsoft.Extensions.Options;
 using Incoming = MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Acts.Reconciliation.Incoming;
 using Outgoing = MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Acts.Reconciliation.Outgoing;
-using MedTools.Settlements.Infrastructure.Database.References;
-using MedTools.Settlements.Infrastructure.Services.Helpers;
 
 namespace MedTools.Settlements.Infrastructure.DI;
 
@@ -158,5 +157,7 @@ public static class MedToolsSettlementsInfrastructureServiceCollectionExtensions
         services.AddScoped<IActsImportService, ActsImportService>();
         services.AddScoped<MedicalRegisterDbContextResolver>();
         services.AddScoped<MedicalRegisterFilterResolver>();
+
+        services.AddScoped<ICompletedCasesExportService, CompletedCasesExportService>();
     }
 }
