@@ -17,6 +17,12 @@ public static class MedicalRegisterExportEndpoints
             .WithName("ExportCompletedCases")
             .WithDescription("");
 
+        group.MapGet(
+            pattern: "/completed-cases/columns",
+            handler: GetAvailableExportColumnsCommand.ExecuteAsync)
+            .WithName("GetAvailableExportColumns")
+            .WithDescription("")    ;
+
         return builder;
     }
 }
