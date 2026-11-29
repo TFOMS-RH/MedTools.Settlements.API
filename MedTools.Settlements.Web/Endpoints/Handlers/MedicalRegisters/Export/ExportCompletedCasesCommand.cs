@@ -3,7 +3,6 @@
 using MedTools.Settlements.Application.Services.Export;
 using MedTools.Settlements.Web.Common.Models.Request;
 
-
 namespace MedTools.Settlements.Web.Endpoints.Handlers.MedicalRegisters.Export;
 
 public static class ExportCompletedCasesCommand
@@ -19,6 +18,9 @@ public static class ExportCompletedCasesCommand
             request.RegisterType,
             cancellationToken);
 
-        return Results.File(doc);
+        return Results.File(
+            doc,
+            contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            fileDownloadName: $"MedView_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
     }
 }
