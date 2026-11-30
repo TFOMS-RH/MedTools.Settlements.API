@@ -33,6 +33,7 @@ public class MegaPrograma
             .AddMedToolsSettlementsApplicationServices()
             .AddMedToolsSettlementsInfrastructureServices(builder.Configuration)
             .AddMedToolsSettlementsWebServices()
+            .AddWindowsService()
             .ConfigureHttpJsonOptions(
                 options =>
                 {
