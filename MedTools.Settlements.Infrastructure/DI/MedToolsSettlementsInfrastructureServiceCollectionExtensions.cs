@@ -1,19 +1,22 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-
+﻿using MedTools.Settlements.Application.Models.XML.ReconciliationAct;
 using MedTools.Settlements.Application.Services;
-using MedTools.Settlements.Application.Models.XML.ReconciliationAct;
+using MedTools.Settlements.Application.Services.Export;
+using MedTools.Settlements.Application.Services.Extractors;
 using MedTools.Settlements.Application.Services.Readers.MedicalRegister;
-
-using MedTools.Settlements.Infrastructure.Services;
 using MedTools.Settlements.Infrastructure.Common.Options;
-using MedTools.Settlements.Infrastructure.Services.Repositories;
 using MedTools.Settlements.Infrastructure.Database.InternalSettlements.Contexts;
 using MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Contexts;
+using MedTools.Settlements.Infrastructure.Database.References;
+using MedTools.Settlements.Infrastructure.Services;
+using MedTools.Settlements.Infrastructure.Services.Export;
+using MedTools.Settlements.Infrastructure.Services.Extractors;
+using MedTools.Settlements.Infrastructure.Services.Helpers;
 using MedTools.Settlements.Infrastructure.Services.Readers.MedicalRegister;
-
+using MedTools.Settlements.Infrastructure.Services.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Incoming = MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Acts.Reconciliation.Incoming;
 using Outgoing = MedTools.Settlements.Infrastructure.Database.InterterritorialSettlements.Acts.Reconciliation.Outgoing;
 
@@ -31,6 +34,7 @@ public static class MedToolsSettlementsInfrastructureServiceCollectionExtensions
         RegisterRepositories(services);
         RegisterInternalServices(services);
         RegisterReaders(services);
+        RegisterExtractors(services);
 
         return services;
     }
@@ -51,7 +55,8 @@ public static class MedToolsSettlementsInfrastructureServiceCollectionExtensions
             .ValidateOnStart();
     }
 
-    private static void RegisterDbContexts(IServiceCollection services)
+    private static void RegisterDbContexts(
+        IServiceCollection services)
     {
         services.AddDbContext<InterterritorialSettlementDbContext>(
             (sp, dbContextOptionsBuilder) =>
@@ -93,9 +98,23 @@ public static class MedToolsSettlementsInfrastructureServiceCollectionExtensions
                     });
 
             });
+
+        services.AddDbContext<ReferenceDataDbContext>(
+            (sp, dbContextOptionsBuilder) =>
+            {
+                var databaseOptions = sp.GetRequiredService<IOptions<DatabaseOption>>().Value;
+
+                dbContextOptionsBuilder.UseSqlServer(
+                    connectionString: databaseOptions.MEDSPR18.ConnectionString,
+                    (sqlServerOptionsBuilder) =>
+                    {
+                        sqlServerOptionsBuilder.CommandTimeout(databaseOptions.MEDSPR18.Timeout);
+                    });
+            });
     }
 
-    private static void RegisterReaders(IServiceCollection services)
+    private static void RegisterReaders(
+        IServiceCollection services)
     {
         services.AddScoped<ICompletedCaseReader, CompletedCaseReader>();
         services.AddScoped<IMedicalCareReader, MedicalCareReader>();
@@ -107,25 +126,38 @@ public static class MedToolsSettlementsInfrastructureServiceCollectionExtensions
         services.AddScoped<IPatientReader, PatientReader>();
     }
 
-    private static void RegisterMappers(IServiceCollection services)
+    private static void RegisterExtractors(
+        IServiceCollection services)
+    {
+        services.AddScoped<IMedicalRegisterExtractor, MedicalRegisterExtractor>();
+        services.AddScoped<ReferenceDataExtractor>();
+    }
+
+    private static void RegisterMappers(
+        IServiceCollection services)
     {
         services.AddAutoMapper(config => { },
             typeof(Incoming.Mapping.ReconciliationActFileRootMappingProfile).Assembly,
             typeof(Outgoing.Mapping.ReconciliationActFileRootMappingProfile).Assembly);
     }
 
-    private static void RegisterRepositories(IServiceCollection services)
+    private static void RegisterRepositories(
+        IServiceCollection services)
     {
         services.AddScoped<ReconciliationActRepository>();
     }
 
-    private static void RegisterInternalServices(IServiceCollection services)
+    private static void RegisterInternalServices(
+        IServiceCollection services)
     {
-        services.AddSingleton<IXmlDeserializationService<ReconciliationActFileRoot>, ReconciliationActXmlDeserializationService>();
         services.AddSingleton<XmlSchemaProvider>();
         services.AddSingleton<IXmlFileValidationService, XmlFileValidationService>();
+        services.AddSingleton<IXmlDeserializationService<ReconciliationActFileRoot>, ReconciliationActXmlDeserializationService>();
 
         services.AddScoped<IActsImportService, ActsImportService>();
         services.AddScoped<MedicalRegisterDbContextResolver>();
+        services.AddScoped<MedicalRegisterFilterResolver>();
+
+        services.AddScoped<ICompletedCasesExportService, CompletedCasesExportService>();
     }
 }
